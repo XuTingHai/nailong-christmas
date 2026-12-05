@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>Merry Christmas · 奶龙</title>
+<style>
+  @font-face{
+    font-family:"GreatVibes";
+    src:url(data:font/woff2;base64,__FONT_B64__) format("woff2");
+    font-weight:400; font-style:normal; font-display:swap;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;background:#02040a;overflow:hidden;}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;
+  }
+  #stage{
+    position:relative;width:100%;height:100%;overflow:hidden;
+    background:#04070f;
+    --u:9px;
+    touch-action:none;cursor:grab;
+  }
+  #stage.grabbing{cursor:grabbing;}
+  #scene{display:block;width:100%;height:100%;}
+
+  .vignette{
+    position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(125% 95% at 50% 44%,rgba(0,0,0,0) 42%,rgba(0,0,0,.62) 100%);
+  }
+  .grain{
+    position:absolute;inset:0;pointer-events:none;opacity:.045;mix-blend-mode:screen;
+    background-image:radial-gradient(rgba(255,255,255,.9) .5px,transparent .5px);
+    background-size:3px 3px;
+  }
+
+  #ui{position:absolute;inset:0;pointer-events:none;}
+
+  .brand{
+    position:absolute;left:calc(var(--u)*4.2);top:calc(var(--u)*4.0);
+    font-size:calc(var(--u)*1.15);letter-spacing:.42em;color:rgba(206,228,255,.72);
+    text-transform:uppercase;
+  }
+  #sub{
+    margin:calc(var(--u)*1.1) 0 0;
+    font-size:calc(var(--u)*1.72);
+    letter-spacing:.34em;
+    color:rgba(190,214,248,.72);
+    text-transform:none;
+    text-shadow:0 0 calc(var(--u)*2) rgba(120,180,255,.45);
+    opacity:0;transform:translateY(calc(var(--u)*1.0));
+    transition:opacity 2.2s ease .1s, transform 2.4s cubic-bezier(.16,.84,.28,1) .1s;
+  }
+  #sub.show{opacity:1;transform:translateY(0);}
+
+  /* ---------- top-left christmas readout ---------- */
+  .xmas{
+    position:absolute;left:calc(var(--u)*4.2);top:calc(var(--u)*10.6);
+    display:flex;flex-direction:column;gap:calc(var(--u)*1.0);
+    opacity:0;transform:translateY(calc(var(--u)*0.9));
+    transition:opacity 1.8s ease .45s, transform 2s cubic-bezier(.16,.84,.28,1) .45s;
+  }
+  .xmas.show{opacity:1;transform:translateY(0);}
+  .cd-card{
+    display:flex;flex-direction:column;gap:calc(var(--u)*0.75);
+    padding:calc(var(--u)*1.05) calc(var(--u)*1.7) calc(var(--u)*1.15);
+    border:1px solid rgba(130,182,255,.28);border-radius:calc(var(--u)*0.7);
+    background:linear-gradient(180deg,rgba(18,32,58,.55),rgba(8,16,32,.42));
+    backdrop-filter:blur(6px);
+    box-shadow:0 0 calc(var(--u)*3) rgba(90,150,255,.12), inset 0 1px rgba(180,214,255,.10);
+    align-self:flex-start;
+  }
+  .cd-label{
+    font-size:calc(var(--u)*1.45);letter-spacing:.3em;
+    color:rgba(168,198,240,.62);
+  }
+  .cd-grid{display:flex;align-items:flex-end;gap:calc(var(--u)*2.1);}
+  .cd-cell{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*0.1);min-width:calc(var(--u)*6.2);}
+  .cd-cell b{
+    font-family:ui-monospace,Consolas,monospace;font-weight:600;
+    font-size:calc(var(--u)*4.3);line-height:1;letter-spacing:.02em;
+    color:#f4fbff;text-shadow:0 0 calc(var(--u)*1.1) rgba(150,205,255,.65);
+  }
+  .cd-cell i{
+    font-style:normal;font-size:calc(var(--u)*1.45);letter-spacing:.16em;
+    color:rgba(164,196,240,.6);
+  }
+  .cd-pill{
+    display:inline-flex;align-items:center;gap:calc(var(--u)*0.7);
+    align-self:flex-start;
+    padding:calc(var(--u)*0.62) calc(var(--u)*1.45);
+    border:1px solid rgba(150,198,255,.32);border-radius:calc(var(--u)*0.55);
+    background:linear-gradient(180deg,rgba(22,38,66,.5),rgba(10,18,34,.4));
+    font-size:calc(var(--u)*1.6);letter-spacing:.26em;color:rgba(214,234,255,.9);
+    box-shadow:0 0 calc(var(--u)*2.2) rgba(90,150,255,.14);
+  }
+  .cd-pill em{font-style:normal;font-size:calc(var(--u)*1.1);color:rgba(255,222,160,.9);}
+  .xmas-actions{display:flex;gap:calc(var(--u)*1.0);margin-top:calc(var(--u)*0.2);}
+  .xmas-actions button{
+    pointer-events:auto;cursor:pointer;font-family:inherit;
+    padding:calc(var(--u)*0.75) calc(var(--u)*1.6);
+    border:1px solid rgba(150,198,255,.34);border-radius:calc(var(--u)*0.6);
+    background:linear-gradient(180deg,rgba(24,42,72,.66),rgba(10,18,34,.52));
+    color:rgba(214,234,255,.92);font-size:calc(var(--u)*1.5);letter-spacing:.14em;
+    backdrop-filter:blur(6px);transition:all .25s ease;
+  }
+  .xmas-actions button:hover{
+    border-color:rgba(255,226,160,.72);color:#fff;
+    background:linear-gradient(180deg,rgba(48,70,110,.7),rgba(16,26,46,.58));
+    box-shadow:0 0 calc(var(--u)*2.8) rgba(255,200,120,.38);
+  }
+  .xmas-actions button:active{transform:translateY(1px);}
+
+  .cd-note{
+    font-size:calc(var(--u)*2.9);font-weight:600;letter-spacing:.16em;
+    color:#fff6e2;
+    text-shadow:0 0 calc(var(--u)*1.6) rgba(255,206,120,.55), 0 0 calc(var(--u)*4) rgba(140,190,255,.35);
+  }
+
+  .title-wrap{
+    position:absolute;left:0;right:0;bottom:calc(var(--u)*2.0);
+    text-align:center;
+  }
+  #title{
+    margin:0;
+    font-family:"GreatVibes","Monotype Corsiva","Brush Script MT","Segoe Script",cursive;
+    font-weight:400;
+    font-size:calc(var(--u)*8.3);
+    line-height:1.0;
+    letter-spacing:.012em;
+    background:linear-gradient(100deg,#fff8e6 0%,#ffe6b4 18%,#ffffff 34%,#cfe7ff 50%,#ffffff 62%,#ffe6b4 80%,#fff8e6 100%);
+    background-size:280% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 0 calc(var(--u)*1.4) rgba(255,224,160,.6)) drop-shadow(0 0 calc(var(--u)*4.0) rgba(150,200,255,.42));
+    opacity:0;transform:translateY(calc(var(--u)*1.4)) scale(.965);
+    transition:opacity 1.8s ease, transform 2.2s cubic-bezier(.16,.84,.28,1);
+    animation:shine 7s linear infinite;
+  }
+  #title.show{opacity:1;transform:translateY(0) scale(1);}
+  @keyframes shine{
+    0%{background-position:0% 50%;}
+    100%{background-position:280% 50%;}
+  }
+  .hint{
+    position:absolute;left:calc(var(--u)*4.2);bottom:calc(var(--u)*4.2);
+    font-size:calc(var(--u)*1.32);letter-spacing:.34em;
+    color:rgba(186,210,244,.55);
+    opacity:0;transition:opacity 2s ease;
+  }
+  .hint.show{opacity:1;}
+
+  #replay, #burst{
+    position:absolute;right:calc(var(--u)*3.2);top:calc(var(--u)*3.2);
+    width:calc(var(--u)*5.4);height:calc(var(--u)*5.4);
+    border-radius:50%;
+    border:1px solid rgba(170,200,240,.22);
+    background:rgba(20,34,58,.28);
+    backdrop-filter:blur(4px);
+    color:rgba(200,222,255,.72);
+    font-size:calc(var(--u)*2.3);line-height:1;
+    cursor:pointer;pointer-events:auto;
+    transition:all .35s ease;
+    display:flex;align-items:center;justify-content:center;
+    font-family:system-ui,sans-serif;
+  }
+  #replay:hover{
+    border-color:rgba(210,230,255,.55);
+    color:#fff;background:rgba(40,66,110,.45);
+    box-shadow:0 0 calc(var(--u)*3) rgba(140,190,255,.35);
+  }
+  #burst{ top:calc(var(--u)*9.6); font-size:calc(var(--u)*2.1); }
+  #burst:hover{
+    border-color:rgba(255,226,160,.7);
+    color:#fff;background:rgba(96,66,20,.5);
+    box-shadow:0 0 calc(var(--u)*3) rgba(255,200,120,.45);
+  }
+  #burst.on{
+    border-color:rgba(255,232,170,.85);
+    color:#fff8e0;background:rgba(120,80,20,.55);
+    box-shadow:0 0 calc(var(--u)*4) rgba(255,196,90,.55);
+  }
+
+  #err{
+    display:none;position:absolute;left:8px;bottom:8px;max-width:60%;z-index:50;
+    font:12px/1.4 ui-monospace,Consolas,monospace;color:#ff9c9c;
+    background:rgba(40,0,0,.75);padding:8px 10px;border:1px solid #ff6b6b;border-radius:4px;
+    white-space:pre-wrap;pointer-events:none;
+  }
+
+  /* ---------- christmas lightbox ---------- */
+  #lightbox{
+    position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .45s ease;
+  }
+  #lightbox.open{opacity:1;pointer-events:auto;}
+  #lightbox .lb-back{
+    position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 45%,rgba(8,14,30,.72),rgba(2,4,10,.92));
+    backdrop-filter:blur(6px);
+  }
+  #lightbox .lb-stage{
+    position:relative;display:flex;align-items:center;justify-content:center;
+    transform:scale(.86) rotate(-1.5deg);opacity:0;
+    transition:transform .5s cubic-bezier(.16,.84,.28,1), opacity .4s ease;
+    filter:drop-shadow(0 0 calc(var(--u)*6) rgba(255,206,120,.28));
+  }
+  #lightbox.open .lb-stage{transform:scale(1) rotate(0deg);opacity:1;}
+  .lb-frame{
+    position:relative;padding:calc(var(--u)*1.35);
+    border-radius:calc(var(--u)*1.2);
+    background:
+      linear-gradient(135deg,#ffe7ae 0%,#e8b25a 22%,#fff3cf 42%,#d99a3f 60%,#ffe9b6 78%,#c98a33 100%);
+    box-shadow:0 0 0 1px rgba(255,236,190,.7), inset 0 0 calc(var(--u)*2) rgba(120,70,10,.55);
+  }
+  .lb-frame::before{
+    content:"";position:absolute;inset:calc(var(--u)*.55);border-radius:calc(var(--u)*.8);
+    border:1px solid rgba(255,247,222,.55);pointer-events:none;
+  }
+  .lb-photo{
+    position:relative;border-radius:calc(var(--u)*.7);overflow:hidden;
+    background:#0a1020;box-shadow:inset 0 0 calc(var(--u)*2.4) rgba(0,0,0,.6);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .lb-photo img{
+    display:block;max-width:calc(var(--u)*62);max-height:calc(var(--u)*62);object-fit:contain;
+  }
+  .lb-ribbon{
+    position:absolute;top:calc(var(--u)*-1.1);left:50%;transform:translateX(-50%);
+    padding:calc(var(--u)*.35) calc(var(--u)*2.2);
+    font-family:"GreatVibes","Monotype Corsiva",cursive;font-size:calc(var(--u)*2.4);
+    color:#fff6e2;white-space:nowrap;
+    background:linear-gradient(180deg,#d0263a,#8f1327);
+    border-radius:calc(var(--u)*.4);
+    box-shadow:0 calc(var(--u)*.3) calc(var(--u)*1.2) rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.35);
+  }
+  .lb-close{
+    position:absolute;top:calc(var(--u)*-1.6);right:calc(var(--u)*-1.6);
+    width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);border-radius:50%;
+    border:1px solid rgba(255,232,180,.7);
+    background:radial-gradient(circle at 35% 30%,#3a4a6a,#12192c);
+    color:#ffeccb;font-size:calc(var(--u)*1.9);line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .25s ease, background .25s ease;
+  }
+  .lb-close:hover{transform:rotate(90deg) scale(1.08);background:radial-gradient(circle at 35% 30%,#54688f,#1b2440);}
+  .lb-snow{
+    position:absolute;inset:0;pointer-events:none;opacity:.7;
+    background-image:radial-gradient(rgba(255,255,255,.9) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.4px);
+    background-size:calc(var(--u)*9) calc(var(--u)*9),calc(var(--u)*13) calc(var(--u)*13);
+    background-position:0 0,calc(var(--u)*4) calc(var(--u)*5);
+    animation:snowdrift 14s linear infinite;
+  }
+  @keyframes snowdrift{
+    0%{background-position:0 0,calc(var(--u)*4) calc(var(--u)*5);}
+    100%{background-position:calc(var(--u)*9) calc(var(--u)*36),calc(var(--u)*-9) calc(var(--u)*44);}
+  }
+  .lb-hint{
+    position:absolute;left:50%;bottom:calc(var(--u)*3);transform:translateX(-50%);
+    font-size:calc(var(--u)*1.3);letter-spacing:.32em;color:rgba(198,220,255,.5);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="scene"></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <div id="ui">
+    <div class="brand">
+      Christmas in your hands
+      <p id="sub">把这一树星光，都送给你</p>
+    </div>
+    <div class="xmas" id="xmas">
+      <div class="cd-card">
+        <div class="cd-label">距离圣诞节</div>
+        <div class="cd-grid">
+          <div class="cd-cell"><b id="cd-d">00</b><i>天</i></div>
+          <div class="cd-cell"><b id="cd-h">00</b><i>时</i></div>
+          <div class="cd-cell"><b id="cd-m">00</b><i>分</i></div>
+          <div class="cd-cell"><b id="cd-s">00</b><i>秒</i></div>
+        </div>
+      </div>
+      <div class="cd-pill"><em>&#10022;</em> MERRY CHRISTMAS <em>&#8594;</em></div>
+      <div class="cd-note">奶蛙，圣诞快乐！</div>
+      <div class="xmas-actions">
+        <button id="add-img" type="button">＋ 添加图片</button>
+        <button id="add-aud" type="button">＋ 添加音频</button>
+      </div>
+      <input id="file-img" type="file" accept="image/*" multiple hidden>
+      <input id="file-aud" type="file" accept="audio/*" multiple hidden>
+    </div>
+    <div class="title-wrap">
+      <h1 id="title">Merry Christmas</h1>
+    </div>
+    <div class="hint" id="hint">拖动屏幕 · 旋转奶龙</div>
+    <button id="replay" title="重播">&#8635;</button>
+    <button id="burst" title="散开 / 还原">&#10022;</button>
+  </div>
+
+  <div id="lightbox">
+    <div class="lb-back"></div>
+    <div class="lb-stage">
+      <div class="lb-frame">
+        <div class="lb-ribbon">Merry Christmas</div>
+        <div class="lb-photo"><img id="lb-img" alt="" /></div>
+        <button class="lb-close" id="lb-close">&#10005;</button>
+      </div>
+    </div>
+    <div class="lb-snow"></div>
+    <div class="lb-hint">点击任意处关闭</div>
+  </div>
+
+  <div id="err"></div>
+</div>
+<script>
+  // 三个脚本都带时间戳加载：file:// 下浏览器会把旧脚本缓存住，导致改动不生效
+  var __t = Date.now();
+  document.write('<script src="model.js?t=' + __t + '"><\/script>');
+  document.write('<script src="resources/local_media.js?t=' + __t + '"><\/script>');
+  document.write('<script src="app.js?t=' + __t + '"><\/script>');
+</script>
+
+<script>
+(function countdown() {
+  var d = document.getElementById("cd-d"), h = document.getElementById("cd-h"),
+      m = document.getElementById("cd-m"), s = document.getElementById("cd-s");
+  if (!d) return;
+  var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+  var next = function () {
+    var now = new Date();
+    var t = new Date(now.getFullYear(), 11, 25, 0, 0, 0, 0);
+    if (t - now <= 0) t = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0, 0);
+    return t;
+  };
+  var target = next();
+  function tick() {
+    var ms = target - Date.now();
+    if (ms < 0) { target = next(); ms = target - Date.now(); }
+    var t = Math.floor(ms / 1000);
+    d.textContent = pad(Math.floor(t / 86400));
+    h.textContent = pad(Math.floor(t / 3600) % 24);
+    m.textContent = pad(Math.floor(t / 60) % 60);
+    s.textContent = pad(t % 60);
+  }
+  tick();
+  setInterval(tick, 1000);
+  var box = document.getElementById("xmas");
+  setTimeout(function () { box && box.classList.add("show"); }, 1200);
+})();
+</script>
+
+<script>
+(function localFiles() {
+  var api = function () { return window.__xmasAPI || null; };
+  var status = document.getElementById("media-status");
+  var note = function (m) { if (status) status.textContent = m; };
+  var resHandle = null;
+  var DB = "naidong-fs";
+  var STORE = "handles";
+
+  function openDb() {
+    return new Promise(function (res, rej) {
+      var req = indexedDB.open(DB, 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore(STORE); };
+      req.onsuccess = function () { res(req.result); };
+      req.onerror = function () { rej(req.error); };
+    });
+  }
+  function idbGet(key) {
+    return openDb().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction(STORE, "readonly");
+        var g = tx.objectStore(STORE).get(key);
+        g.onsuccess = function () { res(g.result || null); };
+        g.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+  function idbPut(key, val) {
+    return openDb().then(function (db) {
+      var tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(val, key);
+    }).catch(function () {});
+  }
+
+  function dirName(h) { return (h && h.name) || ""; }
+
+  async function pickFolder() {
+    var picked = await window.showDirectoryPicker({ id: "naidong", mode: "readwrite" });
+    var res = null;
+    try { res = await picked.getDirectoryHandle("resources"); } catch (e) {}
+    if (!res) {
+      try { await picked.getDirectoryHandle("images"); res = picked; } catch (e) {}
+    }
+    if (!res) throw new Error("选择的文件夹里没有 resources");
+    resHandle = res;
+    idbPut("res", { handle: res, name: dirName(res) });
+    return res;
+  }
+
+  async function getRes() {
+    if (resHandle) return resHandle;
+    var saved = await idbGet("res");
+    if (saved && saved.handle) {
+      var h = saved.handle;
+      var perm = h.queryPermission ? await h.queryPermission({ mode: "readwrite" }) : "prompt";
+      if (perm === "prompt" && h.requestPermission) perm = await h.requestPermission({ mode: "readwrite" });
+      if (perm === "granted") {
+        resHandle = h;
+        return h;
+      }
+    }
+    return pickFolder();
+  }
+
+  function readDataUrl(file) {
+    return new Promise(function (res) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result || "")); };
+      fr.onerror = function () { res(""); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  async function writeInto(res, sub, name, file) {
+    var dir = await res.getDirectoryHandle(sub, { create: true });
+    var fh = await dir.getFileHandle(name, { create: true });
+    var w = await fh.createWritable();
+    await w.write(file);
+    await w.close();
+    return name;
+  }
+
+  async function fileDataUrl(res, sub, name) {
+    try {
+      var dir = await res.getDirectoryHandle(sub);
+      var fh = await dir.getFileHandle(name);
+      var file = await fh.getFile();
+      return await readDataUrl(file);
+    } catch (e) {
+      return "";
+    }
+  }
+
+  async function listDir(res, sub, re) {
+    var out = [];
+    try {
+      var dir = await res.getDirectoryHandle(sub);
+      for await (var entry of dir.entries()) {
+        if (re.test(entry[0])) out.push(entry[0]);
+      }
+    } catch (e) {}
+    return out.sort();
+  }
+
+  async function refreshManifest(res, extraData) {
+    var images = await listDir(res, "images", /\.(jpe?g|png|webp|gif|bmp)$/i);
+    var audio = await listDir(res, "mic", /\.(mp3|m4a|wav|ogg|flac|aac)$/i);
+    var old = (window.__LOCAL_MEDIA && window.__LOCAL_MEDIA.data) || {};
+    var data = {};
+    images.forEach(function (f) {
+      if (extraData && extraData[f]) data[f] = extraData[f];
+      else if (old[f]) data[f] = old[f];
+    });
+    var payload = {
+      images: images,
+      data: data,
+      audio: audio.map(function (f) { return { name: f.replace(/\.[^.]+$/, ""), file: f }; }),
+    };
+    var fh = await res.getFileHandle("local_media.js", { create: true });
+    var w = await fh.createWritable();
+    await w.write("window.__LOCAL_MEDIA=" + JSON.stringify(payload) + ";\n");
+    await w.close();
+    window.__LOCAL_MEDIA = payload;
+    return payload;
+  }
+
+  function why(err) {
+    if (!err) return "未知错误";
+    if (err.name === "AbortError") return "已取消选择文件夹";
+    if (err.name === "NotAllowedError") return "浏览器未授予写权限";
+    if (err.name === "SecurityError") return "该页面禁止目录访问";
+    return err.message || err.name;
+  }
+
+  function wire(btnId, inputId, kind) {
+    var btn = document.getElementById(btnId);
+    var input = document.getElementById(inputId);
+    if (!btn || !input) return;
+    var sub = kind === "audio" ? "mic" : "images";
+
+    btn.addEventListener("click", function () {
+      if (!resHandle) note("首次使用：请选择 奶龙 项目文件夹（里面有 resources）");
+      getRes().then(
+        function () { input.click(); },
+        function (err) { note("未写入本地（" + why(err) + "）"); }
+      );
+    });
+
+    input.addEventListener("change", function () {
+      var files = [].slice.call(input.files);
+      if (!files.length) return;
+      input.value = "";
+      var a = api();
+      files.forEach(function (f) {
+        if (!a) return;
+        var url = URL.createObjectURL(f);
+        if (kind === "audio") a.addTrack(f.name.replace(/\.[^.]+$/, ""), url);
+        else a.addPhoto(url);
+      });
+      (async function () {
+        try {
+          var res = await getRes();
+          var embedded = {};
+          for (var i = 0; i < files.length; i++) {
+            var safe = files[i].name.replace(/[\\/:*?"<>|]/g, "_");
+            var saved2 = "add_" + safe;
+            await writeInto(res, sub, saved2, files[i]);
+            if (kind === "image") embedded[saved2] = await readDataUrl(files[i]);
+          }
+          var payload = await refreshManifest(res, embedded);
+          note("已保存 " + files.length + " 个到 resources/" + sub + "（共 " + (kind === "audio" ? payload.audio.length : payload.images.length) + " 个文件）");
+        } catch (err) {
+          note("未写入本地（" + why(err) + "），仅本次生效");
+        }
+      })();
+    });
+  }
+
+  // 启动时若目录授权仍有效，直接枚举磁盘重写清单，手动丢进文件夹的文件也能显示
+  var seenImages = Object.create(null);
+  var seenTracks = Object.create(null);
+  (function seedSeen() {
+    var m = window.__LOCAL_MEDIA || {};
+    (m.images || []).forEach(function (f) { seenImages[f] = true; });
+    (m.audio || []).forEach(function (a) { seenTracks[a.file || a.name] = true; });
+  })();
+
+  function syncExtras(payload) {
+    var api2 = window.__xmasAPI;
+    if (!api2) return;
+    var names = window.__PHOTO_NAMES || [];
+    (payload.images || []).forEach(function (f) {
+      if (seenImages[f]) return;
+      seenImages[f] = true;
+      if (names.indexOf(String(f).replace(/\.[^.]+$/, "")) >= 0) return;
+      var emb = (window.__LOCAL_MEDIA && window.__LOCAL_MEDIA.data && window.__LOCAL_MEDIA.data[f]) || null;
+      api2.addPhoto(emb || ("resources/images/" + f));
+    });
+    (payload.audio || []).forEach(function (a) {
+      var key = a.file || a.name;
+      if (seenTracks[key]) return;
+      seenTracks[key] = true;
+      api2.addTrack(a.name, "resources/mic/" + a.file);
+    });
+  }
+
+  (async function syncOnLoad() {
+    try {
+      var saved = await idbGet("res");
+      if (!saved || !saved.handle) return;
+      var perm = saved.handle.queryPermission
+        ? await saved.handle.queryPermission({ mode: "readwrite" })
+        : "denied";
+      if (perm !== "granted") return;
+      resHandle = saved.handle;
+      var oldData = (window.__LOCAL_MEDIA && window.__LOCAL_MEDIA.data) || {};
+      var imgs0 = (window.__LOCAL_MEDIA && window.__LOCAL_MEDIA.images) || [];
+      var need = {};
+      for (var i = 0; i < imgs0.length; i++) {
+        if (!oldData[imgs0[i]]) {
+          var d = await fileDataUrl(saved.handle, "images", imgs0[i]);
+          if (d) need[imgs0[i]] = d;
+        }
+      }
+      var payload = await refreshManifest(saved.handle, need);
+      syncExtras(payload);
+    } catch (e) {}
+  })();
+
+
+  wire("add-img", "file-img", "image");
+  wire("add-aud", "file-aud", "audio");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# ---- 构建产物（build.ps1 生成，不入库）----
+app.js
+model.js
+index.html
+
+# ---- 大文件 / 原始素材 ----
+models/naidong_source.glb
+models/*.blend
+*.glb.bak
+
+# ---- 私人素材：照片、音乐、背景图 ----
+resources/images/
+resources/mic/
+
+# ---- 开发期抓包截图与参考 ----
+ref/
+.shots/
+tools/
+
+# ---- 依赖与系统文件 ----
+node_modules/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+
+# ˽����Ƭ����������
+resources/local_media.js
