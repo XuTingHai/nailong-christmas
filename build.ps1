@@ -9,7 +9,7 @@ npx esbuild src/main.js --bundle --format=iife --alias:three=./vendor/three.modu
 $model = $null
 foreach ($name in @('naidong', 'naidong_model', 'model')) {
     foreach ($ext in @('glb', 'gltf')) {
-        $cand = Join-Path $root "models\$name.$ext"
+        $cand = Join-Path (Join-Path $root 'models') "$name.$ext"
         if (Test-Path $cand) { $model = $cand; break }
     }
     if ($model) { break }
@@ -29,7 +29,7 @@ if ($model) {
     "model: none -> procedural naidong"
 }
 # photos -> data uris
-$imgDir = Join-Path $root "resources\images"
+$imgDir = Join-Path (Join-Path $root 'resources') 'images'
 $photoJs = "window.__PHOTOS=[];`n"
 if (Test-Path $imgDir) {
     $files = Get-ChildItem $imgDir -File | Where-Object { $_.Extension -match '^\.(jpg|jpeg|png|webp)$' }
@@ -47,19 +47,23 @@ if (Test-Path $imgDir) {
     "photos: " + $arr.Count + "  " + [math]::Round(($arr | Measure-Object -Property Length -Sum).Sum / 1MB, 2) + " MB (b64)"
 }
 # background
-$bgPath = Join-Path $root "resources\bg.png"
+$bgPath = Join-Path (Join-Path $root 'resources') 'bg.png'
 $bgJs = "window.__BG=null;`n"
 if (Test-Path $bgPath) {
     $bb = [Convert]::ToBase64String([IO.File]::ReadAllBytes($bgPath))
     $bgJs = "window.__BG=`"data:image/png;base64,$bb`";`n"
     "bg: " + [math]::Round((Get-Item $bgPath).Length / 1KB) + " KB"
 }
-[IO.File]::WriteAllText("$root\model.js", $js + $photoJs + $bgJs, (New-Object Text.UTF8Encoding($false)))
+$modelJs = Join-Path $root 'model.js'
+[IO.File]::WriteAllText($modelJs, $js + $photoJs + $bgJs, (New-Object Text.UTF8Encoding($false)))
 
 # 3) html with inlined script font
-$b64f = ([IO.File]::ReadAllText("$root\vendor\greatvibes.b64")).Trim()
-$html = [IO.File]::ReadAllText("$root\src\index.template.html", [Text.Encoding]::UTF8)
+$fontB64Path = Join-Path (Join-Path $root 'vendor') 'greatvibes.b64'
+$b64f = ([IO.File]::ReadAllText($fontB64Path)).Trim()
+$tpl = Join-Path (Join-Path $root 'src') 'index.template.html'
+$htmlPath = Join-Path $root 'index.html'
+$html = [IO.File]::ReadAllText($tpl, [Text.Encoding]::UTF8)
 $html = $html.Replace('__FONT_B64__', $b64f)
-[IO.File]::WriteAllText("$root\index.html", $html, (New-Object Text.UTF8Encoding($false)))
+[IO.File]::WriteAllText($htmlPath, $html, (New-Object Text.UTF8Encoding($false)))
 
-"built app.js=" + (Get-Item "$root\app.js").Length + " model.js=" + (Get-Item "$root\model.js").Length + " index.html=" + (Get-Item "$root\index.html").Length
+"built app.js=" + (Get-Item (Join-Path $root 'app.js')).Length + " model.js=" + (Get-Item $modelJs).Length + " index.html=" + (Get-Item $htmlPath).Length
